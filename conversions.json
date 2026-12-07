@@ -1,0 +1,133 @@
+{
+  "png": [
+    {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
+  ],
+  "jpg": [
+    {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
+  ],
+  "jpeg": [
+    {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
+  ],
+  "webp": [
+    {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
+  ],
+  "bmp": [
+    {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
+  ],
+  "tiff": [
+    {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
+  ],
+  "ico": [
+    {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
+    {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]}
+  ],
+  "mp4": [
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+  ],
+  "mkv": [
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+  ],
+  "webm": [
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+  ],
+  "mov": [
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+  ],
+  "avi": [
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+  ],
+  "mp3": [
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+  ],
+  "wav": [
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+  ],
+  "flac": [
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+  ],
+  "ogg": [
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+  ],
+  "opus": [
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+  ]
+}
