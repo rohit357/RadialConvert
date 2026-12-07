@@ -1,6 +1,6 @@
 # RadialConvert
 
-RadialConvert is an MIT-licensed Windows 10/11 WPF utility for converting a local file from a wheel at the cursor. Phase 1 launches from the command line.
+RadialConvert is an MIT-licensed Windows 10/11 WPF utility for converting a local file from a wheel at the cursor. Launch it from Explorer or the command line.
 
 ## Run
 
@@ -17,6 +17,27 @@ dotnet test
 Click a format to convert. A grey slice explains which backend to install when you hover. With more than eight outputs, select **More** to reveal the outer ring. Esc, clicking outside, or switching focus dismisses the wheel and cancels an active conversion. The center shows progress and success. Hover over **Failed** for the backend error, then select a format to retry. Conversions time out after 30 minutes.
 
 Completed files appear beside the input. If the name is taken, the app tries `name (1).ext`, then `name (2).ext`. Image conversions use the first frame or page. Video conversions use the first video stream and optional first audio stream. MP3/WAV extraction requires an audio stream.
+
+## Explorer right-click menu
+
+From the repository root, run the following in PowerShell as your normal Windows user.
+
+```powershell
+dotnet build -c Release
+.\scripts\install-shell.ps1 -WhatIf
+.\scripts\install-shell.ps1
+```
+
+Right-click a single supported file and choose **Convert...**. On **Windows 11**, open **Show more options** first, or select the file and press **Shift+F10**. Top-level Windows 11 menu integration is planned for a later phase.
+
+Registration uses the Release executable when available, then Debug. To register another build, pass `-ExePath 'C:\Apps\RadialConvert\RadialConvert.exe'`. Keep the build and its adjacent `conversions.json` together. Rerun the script after moving the build or adding input extensions. If removing extensions, uninstall the previous registration first.
+
+```powershell
+.\scripts\uninstall-shell.ps1 -WhatIf
+.\scripts\uninstall-shell.ps1
+```
+
+Both scripts support `-Verbose`. The per-user registration log lives at `%LOCALAPPDATA%\RadialConvert\installed-keys.txt`. Updating an existing registration saves its previous values in a sibling `.reg` backup. Uninstall preserves backups. To run the registry integration test from a clean installation state, use `Invoke-Pester .\scripts\Shell.Tests.ps1`.
 
 ## Add a conversion
 

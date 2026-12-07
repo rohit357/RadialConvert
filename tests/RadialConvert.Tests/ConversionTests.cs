@@ -18,6 +18,17 @@ public class ConversionTests
     }
 
     [Fact]
+    public void ShippedMatrixExcludesTheInputFormatIncludingJpegAliases()
+    {
+        string path = Path.Combine(AppContext.BaseDirectory, "conversions.json");
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        var matrix = ConversionMatrix.Load(path);
+        static string Format(string ext) => ext.ToLowerInvariant() is "jpeg" ? "jpg" : ext.ToLowerInvariant();
+        foreach (var input in json.RootElement.EnumerateObject())
+            Assert.DoesNotContain(matrix.Lookup(input.Name), item => Format(item.OutputExt) == Format(input.Name));
+    }
+
+    [Fact]
     public void ArgumentsPreserveLiteralPathsAndTokenBoundaries()
     {
         const string input = """C:\media files\猫 "{output}".png""";
