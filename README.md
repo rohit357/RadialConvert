@@ -22,8 +22,11 @@ FFmpeg handles audio and video. ImageMagick handles images. Open the wheel and h
 ## Convert a file
 
 1. Right-click a single supported file. On Windows 11, choose **Show more options** or select the file and press **Shift+F10**.
-2. Select **Convert...**, then click an output format. The center shows progress and closes automatically on success. Hover over **Failed** for the backend error.
-3. Press Esc, click outside the wheel, or switch focus to cancel. Conversions time out after 30 minutes.
+2. Select **Convert...**, then click a format. Before choosing, Esc, an outside click, or switching focus dismisses the wheel. Active conversions keep running when you work elsewhere.
+3. **Hide** collapses the wheel into a draggable progress pill. Click it to expand. Click **×** or press Esc twice within three seconds to cancel. A separate launch opens its own wheel. Up to two FFmpeg jobs run at once.
+4. When conversion finishes, choose **Open** or **Show in folder**. The result closes after four seconds of unhovered time. A failure stays open with **Copy details**. If the output folder denies creation, choose **Save there** to retry in Documents/Converted.
+
+FFmpeg estimates percentage and ETA using the duration reported by ffprobe. Place ffprobe.exe beside ffmpeg.exe to enable duration detection. When duration is missing, progress is indeterminate. Timeouts scale with duration. Compatible container changes copy streams and fall back to encoding when needed. A forcibly interrupted job can leave a temporary file until the next conversion in that output folder.
 
 ## Supported formats
 
