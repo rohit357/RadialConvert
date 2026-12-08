@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Text;
+using System.Globalization;
 
 namespace RadialConvert.Core.Backends;
 
@@ -7,56 +7,101 @@ public abstract class ProcessConverter(string? executable) : IConverter
 {
     public string? Executable { get; } = executable;
 
-    public async Task<string> ConvertAsync(string input, Conversion conversion, CancellationToken cancellation)
+    public async Task<string> ConvertAsync(string input, Conversion conversion, CancellationToken cancellation,
+        IProgress<MediaProgress>? progress = null, string? outputDirectory = null)
     {
-        cancellation.ThrowIfCancellationRequested();
         input = Path.GetFullPath(input);
-        var info = new ProcessStartInfo(Executable ?? throw new InvalidOperationException("Backend unavailable."))
-        {
-            UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true,
-            WorkingDirectory = Path.GetDirectoryName(input)!
-        };
-        // Relative, generated output names keep backend filename patterns out of the destination path.
-        string scratch = ".radial-" + Guid.NewGuid().ToString("N") + "." + conversion.OutputExt;
-        string temporary = Path.Combine(info.WorkingDirectory, scratch);
-        foreach (var argument in conversion.Arguments(input, scratch)) info.ArgumentList.Add(argument);
-
-        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(30));
-        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellation, deadline.Token);
-        using var process = new Process { StartInfo = info };
+        var exe = Executable ?? throw new InvalidOperationException("Backend unavailable.");
+        var directory = outputDirectory ?? Path.GetDirectoryName(input)!;
+        Directory.CreateDirectory(directory);
+        bool media = this is FFmpegConverter;
+        using var slot = media ? await EncoderSlots.AcquireAsync(cancellation,
+            () => progress?.Report(new(Queued: true))).ConfigureAwait(false) : null;
+        cancellation.ThrowIfCancellationRequested();
+        using var source = new FileStream(input, FileMode.Open, FileAccess.Read, FileShare.Read);
+        RemoveAbandonedOutputs(directory);
+        var scratch = $".radial-job-{Environment.ProcessId}-" + Guid.NewGuid().ToString("N") + "." + conversion.OutputExt;
+        var temporary = Path.Combine(directory, scratch);
+        // Reserve the destination before encoding so a read-only directory fails immediately.
+        try { using var reservation = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None); }
+        catch (UnauthorizedAccessException ex) { throw new OutputAccessException(ex); }
         try
         {
-            process.Start();
-            var diagnostic = ReadTail(process.StandardError);
-            try { await process.WaitForExitAsync(stop.Token).ConfigureAwait(false); }
-            catch (OperationCanceledException)
+            File.Delete(temporary);
+            progress?.Report(new());
+            double? duration = media ? await Probe(exe, input, directory, cancellation).ConfigureAwait(false) : null;
+            using var deadline = new CancellationTokenSource(MediaProgress.TimeoutFor(duration));
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellation, deadline.Token);
+            var timer = Stopwatch.StartNew();
+            async Task Encode(IEnumerable<string> arguments)
             {
-                if (!process.HasExited) process.Kill(entireProcessTree: true);
-                await process.WaitForExitAsync().ConfigureAwait(false);
-                await diagnostic.ConfigureAwait(false);
-                if (!cancellation.IsCancellationRequested) throw new TimeoutException("Conversion exceeded 30 minutes.");
-                throw;
+                if (media) arguments = new[] { "-progress", "pipe:1", "-nostats" }.Concat(arguments);
+                await ToolProcess.Run(exe, directory, arguments, line =>
+                {
+                    if (MediaProgress.Parse(line, duration, timer.Elapsed) is { } value) progress?.Report(value);
+                }, stop.Token, slot is null ? null : int.Parse(Path.GetFileName(slot.Name), CultureInfo.InvariantCulture)).ConfigureAwait(false);
             }
-            string detail = await diagnostic.ConfigureAwait(false);
-            if (process.ExitCode != 0)
-                throw new InvalidOperationException(detail.Length == 0 ? $"Backend exited with code {process.ExitCode}." : detail);
-            if (new FileInfo(temporary).Length == 0) throw new IOException("Backend produced an empty file.");
-            stop.Token.ThrowIfCancellationRequested();
-            return OutputFile.Publish(temporary, input, conversion.OutputExt);
+            try
+            {
+                if (conversion.TryStreamCopy)
+                {
+                    try { await Encode(["-nostdin","-hide_banner","-loglevel","error","-n","-i",input,
+                        "-map","0:v:0?","-map","0:a:0?","-c","copy",scratch]).ConfigureAwait(false); }
+                    catch (ToolFailure)
+                    {
+                        File.Delete(temporary);
+                        timer.Restart();
+                        await Encode(conversion.Arguments(input, scratch)).ConfigureAwait(false);
+                    }
+                }
+                else await Encode(conversion.Arguments(input, scratch)).ConfigureAwait(false);
+                stop.Token.ThrowIfCancellationRequested();
+            }
+            catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+            { throw new TimeoutException("Conversion exceeded its time limit."); }
+            if (new FileInfo(temporary).Length == 0) throw new IOException("The tool produced an empty file.");
+            return OutputFile.Publish(temporary, Path.Combine(directory, Path.GetFileName(input)), conversion.OutputExt);
         }
         finally { File.Delete(temporary); }
     }
 
-    private static async Task<string> ReadTail(StreamReader reader)
+    private static void RemoveAbandonedOutputs(string directory)
     {
-        var tail = new StringBuilder();
-        var buffer = new char[2048];
-        int read;
-        while ((read = await reader.ReadAsync(buffer).ConfigureAwait(false)) > 0)
+        try
         {
-            tail.Append(buffer, 0, read);
-            if (tail.Length > 4096) tail.Remove(0, tail.Length - 4096);
+            foreach (var path in Directory.EnumerateFiles(directory, ".radial-job-*-*.*"))
+            {
+                var parts = Path.GetFileNameWithoutExtension(path).Split('-');
+                if (parts.Length != 4 || !int.TryParse(parts[2], out int id) || id <= 0 ||
+                    !Guid.TryParseExact(parts[3], "N", out _)) continue;
+                try { using var owner = Process.GetProcessById(id); }
+                catch (ArgumentException) { File.Delete(path); }
+            }
         }
-        return tail.ToString().Trim();
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    private static async Task<double?> Probe(string exe, string input, string directory, CancellationToken token)
+    {
+        string probe = Path.Combine(Path.GetDirectoryName(exe)!, "ffprobe.exe");
+        if (!File.Exists(probe)) return null;
+        double? duration = null;
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+        try
+        {
+            await ToolProcess.Run(probe, directory, ["-v","error","-show_entries","format=duration",
+                "-of","default=nw=1:nk=1",input], line =>
+            {
+                if (double.TryParse(line, CultureInfo.InvariantCulture, out double seconds) &&
+                    double.IsFinite(seconds) && seconds > 0) duration = seconds;
+            }, timeout.Token).ConfigureAwait(false);
+        }
+        catch (ToolFailure) { }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+        return duration;
     }
 }
+
+public sealed class OutputAccessException(Exception cause) : IOException("Cannot write to the destination folder.", cause);

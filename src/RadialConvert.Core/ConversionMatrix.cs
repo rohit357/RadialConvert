@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace RadialConvert.Core;
 
-public sealed record Conversion(string OutputExt, string Backend, string[] ArgsTemplate)
+public sealed record Conversion(string OutputExt, string Backend, string[] ArgsTemplate, bool TryStreamCopy = false)
 {
     public IEnumerable<string> Arguments(string input, string output) =>
         ArgsTemplate.Select(arg => Regex.Replace(arg, @"\{(input|output)\}",
