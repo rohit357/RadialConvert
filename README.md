@@ -1,58 +1,105 @@
+<img src="assets/logo.png" width="128" alt="RadialConvert logo">
+
 # RadialConvert
 
-RadialConvert is an MIT-licensed Windows 10/11 WPF utility for converting a local file from a wheel at the cursor. Launch it from Explorer or the command line.
+Right-click a file, choose **Convert...**, and pick a format from a wheel at your cursor. RadialConvert runs conversions locally on Windows 10 and 11, keeps the result beside the original, and picks a numbered filename when the destination already exists.
 
-## Run
+<!-- Demo GIF placeholder: add a recording of an actual Explorer conversion here. -->
 
-Install the .NET 8 SDK to build. The built app requires the .NET 8 Desktop Runtime. For enabled slices, install ImageMagick 7 (`magick.exe`) or FFmpeg (`ffmpeg.exe`) and make the executable available on PATH. RadialConvert also checks common installation folders. Restore the xUnit packages once before building or testing offline. The app runs offline.
+## Install
 
-From the repository root in PowerShell:
+Download the x64 setup executable from [GitHub Releases](https://github.com/rohit357/RadialConvert/releases). Run it as your normal Windows user. Setup includes the .NET desktop runtime and registers the Explorer command for supported extensions.
 
-```powershell
-dotnet build
-dotnet test
-.\src\RadialConvert\bin\Debug\net8.0-windows\RadialConvert.exe "C:\path\to\file.png"
-```
-
-Click a format to convert. A grey slice explains which backend to install when you hover. With more than eight outputs, select **More** to reveal the outer ring. Esc, clicking outside, or switching focus dismisses the wheel and cancels an active conversion. The center shows progress and success. Hover over **Failed** for the backend error, then select a format to retry. Conversions time out after 30 minutes.
-
-Completed files appear beside the input. If the name is taken, the app tries `name (1).ext`, then `name (2).ext`. Image conversions use the first frame or page. Video conversions use the first video stream and optional first audio stream. MP3/WAV extraction requires an audio stream.
-
-## Explorer right-click menu
-
-From the repository root, run the following in PowerShell as your normal Windows user.
+Install the tools for the formats you use:
 
 ```powershell
-dotnet build -c Release
-.\scripts\install-shell.ps1 -WhatIf
-.\scripts\install-shell.ps1
+winget install Gyan.FFmpeg
+winget install ImageMagick.ImageMagick
 ```
 
-Right-click a single supported file and choose **Convert...**. On **Windows 11**, open **Show more options** first, or select the file and press **Shift+F10**. Top-level Windows 11 menu integration is planned for a later phase.
+FFmpeg handles audio and video. ImageMagick handles images. Open the wheel and hover over a grey slice for installation help. The wheel checks for installed tools after it appears.
 
-Registration uses the Release executable when available, then Debug. To register another build, pass `-ExePath 'C:\Apps\RadialConvert\RadialConvert.exe'`. Keep the build and its adjacent `conversions.json` together. Rerun the script after moving the build or adding input extensions. If removing extensions, uninstall the previous registration first.
+## Convert a file
+
+1. Right-click a single supported file. On Windows 11, choose **Show more options** or select the file and press **Shift+F10**.
+2. Select **Convert...**, then click an output format. The center shows progress and closes automatically on success. Hover over **Failed** for the backend error.
+3. Press Esc, click outside the wheel, or switch focus to cancel. Conversions time out after 30 minutes.
+
+## Supported formats
+
+<!-- formats:start -->
+| Input | Outputs |
+| --- | --- |
+| png | jpg, webp, bmp, tiff, ico |
+| jpg | png, webp, bmp, tiff, ico |
+| jpeg | png, webp, bmp, tiff, ico |
+| webp | png, jpg, bmp, tiff, ico |
+| bmp | png, jpg, webp, tiff, ico |
+| tiff | png, jpg, webp, bmp, ico |
+| ico | png, jpg, webp, bmp, tiff |
+| mp4 | mkv, webm, mov, avi, mp3, wav, gif |
+| mkv | mp4, webm, mov, avi, mp3, wav, gif |
+| webm | mp4, mkv, mov, avi, mp3, wav, gif |
+| mov | mp4, mkv, webm, avi, mp3, wav, gif |
+| avi | mp4, mkv, webm, mov, mp3, wav, gif |
+| mp3 | wav, flac, ogg, opus |
+| wav | mp3, flac, ogg, opus |
+| flac | mp3, wav, ogg, opus |
+| ogg | mp3, wav, flac, opus |
+| opus | mp3, wav, flac, ogg |
+<!-- formats:end -->
+
+Both JPG and JPEG inputs are supported. Other image formats offer one JPG output. Image conversion uses the first frame or page. Audio extraction requires an audio stream in the source video.
+
+## Portable use
+
+Extract the entire portable zip to a permanent folder. From that folder:
 
 ```powershell
-.\scripts\uninstall-shell.ps1 -WhatIf
-.\scripts\uninstall-shell.ps1
+.\RadialConvert.exe "C:\media\sample.png"
+.\RadialConvert.exe --install-shell
 ```
 
-Both scripts support `-Verbose`. The per-user registration log lives at `%LOCALAPPDATA%\RadialConvert\installed-keys.txt`. Updating an existing registration saves its previous values in a sibling `.reg` backup. Uninstall preserves backups. To run the registry integration test from a clean installation state, use `Invoke-Pester .\scripts\Shell.Tests.ps1`.
+The command-line file conversion works without shell registration. The two shell flags run silently. A zero exit code indicates success.
+
+## Uninstall
+
+For a setup installation, uninstall **RadialConvert** from Windows Settings under Apps. For a portable copy, run the following before moving or deleting its folder:
+
+```powershell
+.\RadialConvert.exe --uninstall-shell
+```
+
+The app tracks its per-user Explorer keys in `%LOCALAPPDATA%\RadialConvert\installed-keys.txt`. Updating an existing verb saves its previous values in a sibling registry backup.
 
 ## Add a conversion
 
-Edit `conversions.json` and rebuild to copy it beside the executable, or edit the deployed copy. Each input extension maps to an ordered array of slices. For example:
+Edit `conversions.json` next to the executable, or edit the repository copy and rebuild. Under the input extension, add an output entry with one array element per process argument:
 
 ```json
-{
-  "png": [
-    {
-      "outputExt": "webp",
-      "backend": "ImageMagick",
-      "argsTemplate": ["{input}[0]", "-quality", "85", "{output}"]
-    }
-  ]
-}
+{"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","-quality","85","{output}"]}
 ```
 
-Use one array element per process argument. The app substitutes `{input}` and `{output}` directly, so paths need no shell quoting. Use the existing backend names `ImageMagick` and `FFmpeg` and a single-file output. New routes using these backends require only a JSON edit.
+Use `FFmpeg` or `ImageMagick`. The app supplies the input and output paths as arguments. Re-register after adding input extensions. Unregister first when removing input extensions. After editing the repository matrix, regenerate the table with `.\scripts\update-formats.ps1`.
+
+## Development and packaging
+
+Use the .NET 8 SDK on Windows. Packaging also requires Inno Setup 6. The release version is set in `Directory.Build.props`.
+
+```powershell
+dotnet build -c Release
+dotnet test -c Release --no-build
+.\scripts\package.ps1
+```
+
+The packaging script writes the installer, portable zip and SHA256SUMS.txt under `artifacts\release\<version>`. Each matching version tag triggers the GitHub release workflow.
+
+## Known limitations
+
+- Windows 10 and clean-machine installation are untested.
+- Measured startup is about 0.45 seconds on the development machine.
+- Windows 11 uses the classic context menu. Top-level menu integration is planned for a later phase.
+- Select one file at a time. The release packages target Windows x64.
+- The installer is unsigned. Windows SmartScreen may display a warning.
+
+Created by [rohit357](https://github.com/rohit357). RadialConvert is distributed under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md) for the runtime and external tools.
