@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
+    <StartupObject>RadialConvert.Program</StartupObject>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>../../assets/icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

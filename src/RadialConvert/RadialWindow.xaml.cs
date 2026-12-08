@@ -27,7 +27,7 @@ public partial class RadialWindow : Window
     private bool detecting = true;
     private readonly CancellationTokenSource cancellation = new();
     private readonly double origin;
-    private bool expanded, busy, closing;
+    private bool expanded, closing;
     private string status = "Convert";
     private string? detail;
 
@@ -52,8 +52,8 @@ public partial class RadialWindow : Window
             Zoom.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(0.88, 1, duration));
             Wheel.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration));
         };
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
-        Deactivated += (_, _) => { if (!closing) Close(); };
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { if (job.State == WheelState.Converting) ConfirmCancel(); else Close(); } };
+        Deactivated += (_, _) => { if (!closing && job.CloseOnOutside) Close(); };
         PreviewMouseDown += OnPress;
     }
 
@@ -93,7 +93,7 @@ public partial class RadialWindow : Window
             var normal = available ? NormalBrush : DisabledBrush;
             var path = new ShapePath { Data = Shape(slice), Fill = normal, Stroke = EdgeBrush, StrokeThickness = 1.5 };
             if (!available) path.ToolTip = detecting ? "Checking installed tools..." : InstallHint(entry!.Backend);
-            path.MouseEnter += (_, _) => { if (available && !busy) path.Fill = HighlightBrush; };
+            path.MouseEnter += (_, _) => { if (available && job.State == WheelState.Selecting) path.Fill = HighlightBrush; };
             path.MouseLeave += (_, _) => path.Fill = normal;
             Wheel.Children.Add(path);
             var (x, y) = slice.Point((slice.Inner + slice.Outer) / 2, slice.Start + slice.Sweep / 2);
@@ -103,17 +103,6 @@ public partial class RadialWindow : Window
         var center = new Ellipse { Width = WheelGeometry.Center * 2, Height = WheelGeometry.Center * 2, Fill = HubBrush, ToolTip = detail };
         Place(center, origin - WheelGeometry.Center, origin - WheelGeometry.Center);
         Label(status, origin, origin, 82, Brushes.White, true);
-        if (busy)
-        {
-            double radius = WheelGeometry.Center - 3;
-            var rotation = new RotateTransform();
-            var ring = new Ellipse { Width = 2 * radius, Height = 2 * radius, Stroke = Brushes.Turquoise,
-                StrokeThickness = 2, StrokeDashArray = new DoubleCollection { 32, 120 },
-                RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = rotation, IsHitTestVisible = false };
-            Place(ring, origin - radius, origin - radius);
-            rotation.BeginAnimation(RotateTransform.AngleProperty, new DoubleAnimation(0, 360, TimeSpan.FromSeconds(1))
-                { RepeatBehavior = RepeatBehavior.Forever });
-        }
     }
 
     private Geometry Shape(Slice s)
@@ -152,52 +141,34 @@ public partial class RadialWindow : Window
 
     private async void OnPress(object sender, MouseButtonEventArgs e)
     {
+        if (job.State != WheelState.Selecting) return;
         var p = e.GetPosition(Wheel);
         double x = p.X - origin, y = p.Y - origin;
         if (Math.Sqrt(x * x + y * y) < WheelGeometry.Center) return;
         var slice = WheelGeometry.Layout(entries.Count, expanded).FirstOrDefault(s => s.Contains(x, y));
         if (slice.Sweep == 0) { Close(); return; }
-        if (busy || e.ChangedButton != MouseButton.Left) return;
+        if (e.ChangedButton != MouseButton.Left) return;
         if (slice.Index == WheelGeometry.More) { expanded = !expanded; Draw(); return; }
         var entry = entries[slice.Index];
         var backend = backends.GetValueOrDefault(entry.Backend);
         if (backend?.Executable is null) return;
-        busy = true;
-        status = "Converting";
-        detail = null;
-        Draw();
-        try
-        {
-            string output = await backend.ConvertAsync(input, entry, cancellation.Token);
-            busy = false;
-            status = "Saved";
-            detail = Path.GetFileName(output);
-            Draw();
-            Wheel.IsEnabled = false;
-            await Task.Delay(800, cancellation.Token);
-            if (!closing) Close();
-        }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
-        catch (Exception ex)
-        {
-            busy = false;
-            status = "Failed";
-            detail = ex.Message;
-            Draw();
-        }
-        finally
-        {
-            busy = false;
-            if (closing && IsVisible) Close();
-        }
+        selected = entry;
+        Mouse.Capture(null);
+        await RunConversion(null);
     }
 
     protected override void OnClosing(CancelEventArgs e)
     {
-        closing = true;
-        cancellation.Cancel();
-        Mouse.Capture(null);
-        e.Cancel = busy;
+        if (job.State == WheelState.Converting)
+        {
+            e.Cancel = true;
+            ConfirmCancel();
+        }
+        else
+        {
+            closing = true;
+            Mouse.Capture(null);
+        }
         base.OnClosing(e);
     }
 }

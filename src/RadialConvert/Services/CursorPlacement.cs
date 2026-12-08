@@ -19,6 +19,19 @@ internal static class CursorPlacement
     [DllImport("shcore")] private static extern int GetDpiForMonitor(nint monitor, int type, out uint dpiX, out uint dpiY);
     [DllImport("user32")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
+    [DllImport("user32")] private static extern nint MonitorFromWindow(nint window, uint flags);
+    public static void Dock(Window window)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        nint monitor = MonitorFromWindow(handle, 2);
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (!GetMonitorInfo(monitor, ref info)) return;
+        if (GetDpiForMonitor(monitor, 0, out uint dpi, out _) != 0) dpi = 96;
+        int width = (int)Math.Ceiling(window.Width * dpi / 96);
+        int height = (int)Math.Ceiling(window.Height * dpi / 96);
+        SetWindowPos(handle, 0, info.Work.Right - width - 12, info.Work.Bottom - height - 12, width, height, 0x0014);
+    }
+
     public static void Place(Window window)
     {
         if (!GetCursorPos(out var cursor)) return;
