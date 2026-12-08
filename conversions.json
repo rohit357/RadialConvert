@@ -49,78 +49,78 @@
     {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]}
   ],
   "mp4": [
-    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libvpx-vp9","-deadline","good","-cpu-used","4","-row-mt","1","-crf","32","-b:v","0","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","-threads","0","{output}"]}
   ],
   "mkv": [
-    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libvpx-vp9","-deadline","good","-cpu-used","4","-row-mt","1","-crf","32","-b:v","0","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","-threads","0","{output}"]}
   ],
   "webm": [
-    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","-threads","0","{output}"]}
   ],
   "mov": [
-    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libvpx-vp9","-deadline","good","-cpu-used","4","-row-mt","1","-crf","32","-b:v","0","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"avi","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","-threads","0","{output}"]}
   ],
   "avi": [
-    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-map","0:a:0?","{output}"]},
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","{output}"]}
+    {"outputExt":"mp4","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mkv","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"webm","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libvpx-vp9","-deadline","good","-cpu-used","4","-row-mt","1","-crf","32","-b:v","0","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mov","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0?","-map","0:a:0?","-c:v","libx264","-preset","veryfast","-crf","23","-threads","0","{output}"],"tryStreamCopy":true},
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"gif","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:v:0","-an","-threads","0","{output}"]}
   ],
   "mp3": [
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-compression_level","5","-threads","0","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-c:a","libopus","-b:a","96k","-threads","0","{output}"]}
   ],
   "wav": [
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-compression_level","5","-threads","0","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-c:a","libopus","-b:a","96k","-threads","0","{output}"]}
   ],
   "flac": [
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-c:a","libopus","-b:a","96k","-threads","0","{output}"]}
   ],
   "ogg": [
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-compression_level","5","-threads","0","{output}"]},
+    {"outputExt":"opus","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-c:a","libopus","-b:a","96k","-threads","0","{output}"]}
   ],
   "opus": [
-    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]},
-    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","{output}"]}
+    {"outputExt":"mp3","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-q:a","2","-threads","0","{output}"]},
+    {"outputExt":"wav","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]},
+    {"outputExt":"flac","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-compression_level","5","-threads","0","{output}"]},
+    {"outputExt":"ogg","backend":"FFmpeg","argsTemplate":["-nostdin","-hide_banner","-loglevel","error","-n","-i","{input}","-map","0:a:0","-vn","-threads","0","{output}"]}
   ]
 }
