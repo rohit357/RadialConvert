@@ -1,7 +1,6 @@
 {
   "png": [
     {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
-    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
@@ -24,7 +23,6 @@
   "webp": [
     {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
-    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
@@ -32,7 +30,6 @@
   "bmp": [
     {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
-    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
@@ -40,7 +37,6 @@
   "tiff": [
     {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
-    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"ico","backend":"ImageMagick","argsTemplate":["{input}[0]","-resize","256x256>","{output}"]}
@@ -48,7 +44,6 @@
   "ico": [
     {"outputExt":"png","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"jpg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
-    {"outputExt":"jpeg","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"webp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"bmp","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]},
     {"outputExt":"tiff","backend":"ImageMagick","argsTemplate":["{input}[0]","{output}"]}

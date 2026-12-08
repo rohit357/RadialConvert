@@ -1,7 +1,6 @@
 using System.IO;
 using System.Windows;
 using RadialConvert.Core;
-using RadialConvert.Core.Backends;
 using RadialConvert.Services;
 
 namespace RadialConvert;
@@ -13,6 +12,11 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is ["--install-shell"] or ["--uninstall-shell"])
+        {
+            Shutdown(ShellRegistration.Run(e.Args[0] == "--install-shell"));
+            return;
+        }
         try
         {
             instance = new System.Threading.Mutex(false, @"Local\RadialConvert.Wheel", out bool first);
@@ -27,11 +31,7 @@ public partial class App : Application
             var matrix = ConversionMatrix.Load(Path.Combine(AppContext.BaseDirectory, "conversions.json"));
             var entries = matrix.Lookup(Path.GetExtension(input));
             if (entries.Count == 0) throw new ArgumentException("No conversions configured for this file type.");
-            var backends = new Dictionary<string, IConverter>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["ImageMagick"] = new ImageMagickConverter(), ["FFmpeg"] = new FFmpegConverter()
-            };
-            MainWindow = new RadialWindow(input, entries, backends);
+            MainWindow = new RadialWindow(input, entries);
             if (!await ExplorerMenu.DismissAsync())
             {
                 Shutdown();

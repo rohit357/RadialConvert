@@ -15,21 +15,28 @@ namespace RadialConvert;
 
 public partial class RadialWindow : Window
 {
+    private static readonly Brush NormalBrush = new SolidColorBrush(Color.FromRgb(0x28, 0x34, 0x43));
+    private static readonly Brush DisabledBrush = new SolidColorBrush(Color.FromRgb(0x26, 0x2A, 0x30));
+    private static readonly Brush EdgeBrush = new SolidColorBrush(Color.FromRgb(0x11, 0x19, 0x23));
+    private static readonly Brush HighlightBrush = new SolidColorBrush(Color.FromRgb(0x14, 0x6C, 0x78));
+    private static readonly Brush MutedBrush = new SolidColorBrush(Color.FromRgb(0x9B, 0xA2, 0xAA));
+    private static readonly Brush HubBrush = new SolidColorBrush(Color.FromRgb(0x17, 0x21, 0x2D));
     private readonly string input;
     private readonly IReadOnlyList<Conversion> entries;
-    private readonly Dictionary<string, IConverter> backends;
+    private Dictionary<string, IConverter> backends = new(StringComparer.OrdinalIgnoreCase);
+    private bool detecting = true;
     private readonly CancellationTokenSource cancellation = new();
     private readonly double origin;
     private bool expanded, busy, closing;
     private string status = "Convert";
     private string? detail;
 
-    public RadialWindow(string input, IReadOnlyList<Conversion> entries, Dictionary<string, IConverter> backends)
+    public RadialWindow(string input, IReadOnlyList<Conversion> entries)
     {
         InitializeComponent();
         this.input = input;
         this.entries = entries;
-        this.backends = backends;
+        ContentRendered += DetectBackends;
         origin = (entries.Count > 8 ? WheelGeometry.Outer : WheelGeometry.Primary) + 3;
         Width = Height = Wheel.Width = Wheel.Height = origin * 2;
         Draw();
@@ -50,6 +57,31 @@ public partial class RadialWindow : Window
         PreviewMouseDown += OnPress;
     }
 
+    private async void DetectBackends(object? sender, EventArgs e)
+    {
+        ContentRendered -= DetectBackends;
+        var detected = await Task.Run(() => new Dictionary<string, IConverter>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["FFmpeg"] = new FFmpegConverter(), ["ImageMagick"] = new ImageMagickConverter()
+        });
+        if (closing) return;
+        backends = detected;
+        detecting = false;
+        if (entries.All(c => backends.GetValueOrDefault(c.Backend)?.Executable is null))
+        {
+            status = "Use winget";
+            detail = InstallHint(entries[0].Backend);
+        }
+        Draw();
+    }
+
+    private static string InstallHint(string backend) => backend switch
+    {
+        "FFmpeg" => "Install FFmpeg to enable: winget install Gyan.FFmpeg",
+        "ImageMagick" => "Install ImageMagick to enable: winget install ImageMagick.ImageMagick",
+        _ => $"Install {backend} to enable"
+    };
+
     private void Draw()
     {
         Wheel.Children.Clear();
@@ -58,17 +90,17 @@ public partial class RadialWindow : Window
             bool more = slice.Index == WheelGeometry.More;
             var entry = more ? null : entries[slice.Index];
             bool available = more || backends.GetValueOrDefault(entry!.Backend)?.Executable != null;
-            var normal = Brush(available ? "#283443" : "#262A30");
-            var path = new ShapePath { Data = Shape(slice), Fill = normal, Stroke = Brush("#111923"), StrokeThickness = 1.5 };
-            if (!available) path.ToolTip = $"Install {entry!.Backend} to enable";
-            path.MouseEnter += (_, _) => { if (available && !busy) path.Fill = Brush("#146C78"); };
+            var normal = available ? NormalBrush : DisabledBrush;
+            var path = new ShapePath { Data = Shape(slice), Fill = normal, Stroke = EdgeBrush, StrokeThickness = 1.5 };
+            if (!available) path.ToolTip = detecting ? "Checking installed tools..." : InstallHint(entry!.Backend);
+            path.MouseEnter += (_, _) => { if (available && !busy) path.Fill = HighlightBrush; };
             path.MouseLeave += (_, _) => path.Fill = normal;
             Wheel.Children.Add(path);
             var (x, y) = slice.Point((slice.Inner + slice.Outer) / 2, slice.Start + slice.Sweep / 2);
             Label(more ? "More" : entry!.OutputExt.ToUpperInvariant(), origin + x, origin + y,
-                60, available ? Brushes.White : Brush("#9BA2AA"), false);
+                60, available ? Brushes.White : MutedBrush, false);
         }
-        var center = new Ellipse { Width = WheelGeometry.Center * 2, Height = WheelGeometry.Center * 2, Fill = Brush("#17212D"), ToolTip = detail };
+        var center = new Ellipse { Width = WheelGeometry.Center * 2, Height = WheelGeometry.Center * 2, Fill = HubBrush, ToolTip = detail };
         Place(center, origin - WheelGeometry.Center, origin - WheelGeometry.Center);
         Label(status, origin, origin, 82, Brushes.White, true);
         if (busy)
@@ -104,9 +136,6 @@ public partial class RadialWindow : Window
         return geometry;
     }
 
-    private static SolidColorBrush Brush(string color) =>
-        new((Color)ColorConverter.ConvertFromString(color));
-
     private void Place(UIElement element, double x, double y)
     {
         Canvas.SetLeft(element, x);
@@ -118,8 +147,7 @@ public partial class RadialWindow : Window
     {
         var label = new TextBlock { Text = text, Width = width, Foreground = ink, FontSize = center ? 12 : 13,
             FontWeight = FontWeights.SemiBold, TextAlignment = TextAlignment.Center, IsHitTestVisible = false };
-        label.Measure(new Size(width, double.PositiveInfinity));
-        Place(label, x - width / 2, y - label.DesiredSize.Height / 2);
+        Place(label, x - width / 2, y - label.FontSize * 0.68);
     }
 
     private async void OnPress(object sender, MouseButtonEventArgs e)

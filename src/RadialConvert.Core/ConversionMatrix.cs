@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Text.Json.Serialization;
 
 namespace RadialConvert.Core;
 
@@ -10,18 +11,23 @@ public sealed record Conversion(string OutputExt, string Backend, string[] ArgsT
             match => match.Value == "{input}" ? input : output));
 }
 
+[JsonSerializable(typeof(Conversion[]))]
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+internal partial class MatrixJsonContext : JsonSerializerContext;
+
 public sealed class ConversionMatrix
 {
     private readonly Dictionary<string, Conversion[]> entries = new(StringComparer.OrdinalIgnoreCase);
+
+    public IEnumerable<string> InputExtensions => entries.Keys;
 
     public static ConversionMatrix Load(string path)
     {
         using var document = JsonDocument.Parse(File.ReadAllText(path));
         var matrix = new ConversionMatrix();
-        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
         foreach (var property in document.RootElement.EnumerateObject())
         {
-            var items = property.Value.Deserialize<Conversion[]>(options);
+            var items = property.Value.Deserialize(MatrixJsonContext.Default.ConversionArray);
             if (!ValidExtension(property.Name) || items is not { Length: > 0 } ||
                 items.Any(c => c is null || !ValidExtension(c.OutputExt) ||
                     string.IsNullOrWhiteSpace(c.Backend) || c.ArgsTemplate is null ||

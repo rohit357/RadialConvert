@@ -3,10 +3,11 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>../../assets/icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../RadialConvert.Core/RadialConvert.Core.csproj" />
-    <None Include="../../conversions.json" Link="conversions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../conversions.json" ExcludeFromSingleFile="true" Link="conversions.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -9,7 +9,7 @@ public class ConversionTests
     public void MatrixLoadsAliasesAndAudioExtraction()
     {
         var matrix = ConversionMatrix.Load(Path.Combine(AppContext.BaseDirectory, "conversions.json"));
-        Assert.Equal(new[] { "jpg", "jpeg", "webp", "bmp", "tiff", "ico" },
+        Assert.Equal(new[] { "jpg", "webp", "bmp", "tiff", "ico" },
             matrix.Lookup(".PNG").Select(c => c.OutputExt));
         Assert.All(matrix.Lookup("jpeg"), c => Assert.Equal("ImageMagick", c.Backend));
         Assert.Equal(new[] { "mkv", "webm", "mov", "avi", "mp3", "wav", "gif" },
@@ -29,10 +29,18 @@ public class ConversionTests
     }
 
     [Fact]
+    public void ImagesUseOneCanonicalJpgOutput()
+    {
+        var matrix = ConversionMatrix.Load(Path.Combine(AppContext.BaseDirectory, "conversions.json"));
+        foreach (var extension in new[] { "png", "bmp", "webp", "tiff", "ico" })
+            Assert.Equal("jpg", Assert.Single(matrix.Lookup(extension), c => c.OutputExt is "jpeg" or "jpg").OutputExt);
+    }
+
+    [Fact]
     public void ArgumentsPreserveLiteralPathsAndTokenBoundaries()
     {
         const string input = """C:\media files\猫 "{output}".png""";
-        const string output = """D:\new files\🌙 {input}.webp""";
+        const string output = """C:\new files\🌙 {input}.webp""";
         var c = new Conversion("webp", "ImageMagick", ["{input}[0]", "-quality", "85", "{output}"]);
         Assert.Equal(new[] { input + "[0]", "-quality", "85", output }, c.Arguments(input, output));
     }

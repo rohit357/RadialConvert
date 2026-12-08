@@ -1,4 +1,7 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
+using System.Text;
 using System.Runtime.InteropServices;
 
 namespace RadialConvert.Services;
@@ -21,6 +24,13 @@ internal static class ExplorerMenu
     [DllImport("user32")] private static extern bool GetGUIThreadInfo(uint thread, ref GuiThreadInfo info);
     [DllImport("user32", EntryPoint = "PostMessageW")] private static extern bool PostMessage(nint window, uint message, nint wParam, nint lParam);
 
+    [DllImport("user32", CharSet = CharSet.Unicode)] private static extern int GetClassName(nint window, StringBuilder name, int capacity);
+
+    internal static bool IsExplorerTarget(string? path, string windowClass) =>
+        string.Equals(path, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+            StringComparison.OrdinalIgnoreCase) &&
+        windowClass is "CabinetWClass" or "ExploreWClass" or "ShellTabWindowClass" or "SHELLDLL_DefView" or "Progman" or "WorkerW";
+
     private static nint PopupOwner(uint thread)
     {
         var info = new GuiThreadInfo { Size = Marshal.SizeOf<GuiThreadInfo>() };
@@ -37,11 +47,16 @@ internal static class ExplorerMenu
         try
         {
             using var process = Process.GetProcessById((int)pid);
-            if (!string.Equals(process.ProcessName, "explorer", StringComparison.OrdinalIgnoreCase)) return true;
+            var name = new StringBuilder(128);
+            if (GetClassName(owner, name, name.Capacity) == 0 || !IsExplorerTarget(process.MainModule?.FileName, name.ToString()))
+                return true;
         }
         catch (ArgumentException) { return true; } // The owner exited during the handoff.
 
-        if (PopupOwner(thread) != owner) return true;
+        catch (Win32Exception) { return true; }
+        catch (InvalidOperationException) { return true; }
+
+        if (PopupOwner(0) != owner || GetWindowThreadProcessId(owner, out var currentPid) != thread || currentPid != pid) return true;
         PostMessage(owner, CancelMode, 0, 0);
         var elapsed = Stopwatch.StartNew();
         while (PopupOwner(thread) == owner)
