@@ -1,25 +1,38 @@
 <img src="assets/logo.png" width="128" alt="RadialConvert logo">
 
-# RadialConvert
+# RadialConvert — right-click file converter for Windows
 
-Right-click a file, choose **Convert...**, and pick a format from a wheel at your cursor. RadialConvert runs conversions locally on Windows 10 and 11, keeps the result beside the original, and picks a numbered filename when the destination already exists.
+Convert images, audio, and video directly from Windows File Explorer. Right-click a file, choose **Convert...**, and select an output format from the radial menu at your cursor. RadialConvert processes files locally and saves the result beside the original. If the output name is taken, it adds a number.
 
-<!-- Demo GIF placeholder: add a recording of an actual Explorer conversion here. -->
+**[Download for Windows x64](https://github.com/rohit357/RadialConvert/releases)** · [Installation](#install-on-windows) · [Supported formats](#supported-formats) · [Portable use](#portable-use)
 
-## Install
+![Windows Explorer demo showing the Convert context menu, the radial format picker, and conversion progress](assets/radialconvert-demo.gif)
 
-Download the x64 setup executable from [GitHub Releases](https://github.com/rohit357/RadialConvert/releases). Run it as your normal Windows user. Setup includes the .NET desktop runtime and registers the Explorer command for supported extensions.
+## What can I convert?
 
-Install the tools for the formats you use:
+| Task | Example | Tool |
+| --- | --- | --- |
+| Change an image format | Convert WebP to PNG or PNG to JPG | ImageMagick |
+| Extract audio from a video | Save the audio from MP4 or WebM as MP3 or WAV | FFmpeg |
+| Convert video or make a GIF | Convert MKV to MP4 or turn an MP4 clip into an animated GIF | FFmpeg |
+| Convert an audio file | Convert FLAC to MP3 or Opus to WAV | FFmpeg |
+
+For compatible video streams, RadialConvert can change the container without re-encoding. Longer jobs show progress and can run in a compact pill while you work.
+
+## Install on Windows
+
+1. Download the **win-x64 setup executable** from [GitHub Releases](https://github.com/rohit357/RadialConvert/releases).
+2. Run setup as your normal Windows user. It includes the .NET desktop runtime and adds **Convert...** to Explorer for supported files.
+3. Install the backend for your files. For audio and video, install FFmpeg. For images, install ImageMagick.
 
 ```powershell
 winget install Gyan.FFmpeg
 winget install ImageMagick.ImageMagick
 ```
 
-FFmpeg handles audio and video. ImageMagick handles images. Open the wheel and hover over a grey slice for installation help. The wheel checks for installed tools after it appears.
+A grey format on the wheel means its backend is unavailable. Hover over it for installation help.
 
-## Convert a file
+## How to convert a file in Explorer
 
 1. Right-click a single supported file. On Windows 11, choose **Show more options** or select the file and press **Shift+F10**.
 2. Select **Convert...**, then click a format. Before choosing, Esc, an outside click, or switching focus dismisses the wheel. Active conversions keep running when you work elsewhere.
