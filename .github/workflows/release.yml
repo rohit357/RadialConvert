@@ -24,12 +24,12 @@ jobs:
           $version = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
           $assets = @(Get-ChildItem "artifacts/release/$version" -File | Select-Object -ExpandProperty FullName)
           $notes = @(
-            'RadialConvert converts local files from a radial menu in Windows Explorer.'
-            'Choose an image, audio or video output at the cursor.'
-            'The self-contained Windows x64 build includes the .NET runtime.'
+            'Long media conversions now report percentage and ETA, and compatible container changes copy streams.'
+            'Active jobs keep running through outside clicks and focus changes.'
+            'Hide a job in a progress pill or cancel it with a two-step confirmation.'
             ''
             '## Install'
-            'Run the setup exe as your normal user. For portable use, extract the entire zip and run `RadialConvert.exe --install-shell`.'
+            'Run the setup exe as your normal user. Install over the previous version to upgrade in place. For portable use, extract the entire zip and run `RadialConvert.exe --install-shell`.'
             'Install optional conversion tools with `winget install Gyan.FFmpeg` and `winget install ImageMagick.ImageMagick`.'
             ''
             '## Known limitations'
