@@ -1,0 +1,44 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build -c Release
+      - run: dotnet test -c Release --no-build
+      - run: ./scripts/update-formats.ps1 -Check
+      - run: choco install innosetup --yes --no-progress
+      - run: ./scripts/package.ps1
+      - name: Upload verified build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version
+          $assets = @(Get-ChildItem "artifacts/release/$version" -File | Select-Object -ExpandProperty FullName)
+          $notes = @(
+            'RadialConvert converts local files from a radial menu in Windows Explorer.'
+            'Choose an image, audio or video output at the cursor.'
+            'The self-contained Windows x64 build includes the .NET runtime.'
+            ''
+            '## Install'
+            'Run the setup exe as your normal user. For portable use, extract the entire zip and run `RadialConvert.exe --install-shell`.'
+            'Install optional conversion tools with `winget install Gyan.FFmpeg` and `winget install ImageMagick.ImageMagick`.'
+            ''
+            '## Known limitations'
+            'Windows 10 and clean-machine installation are untested. On Windows 11, use Show more options. The unsigned installer may trigger SmartScreen. Startup is about 0.45 seconds. Select one file at a time.'
+            ''
+            '## SHA256'
+            '```text'
+            (Get-Content -Raw "artifacts/release/$version/SHA256SUMS.txt").TrimEnd()
+            '```'
+          )
+          $notes | Set-Content release-notes.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME @assets --verify-tag --prerelease --notes-file release-notes.md

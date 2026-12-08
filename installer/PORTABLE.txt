@@ -1,0 +1,15 @@
+RadialConvert for Windows x64
+
+Extract the entire zip to a permanent folder. From PowerShell in that folder:
+  .\RadialConvert.exe "C:\path\to\photo.png"
+
+To add Convert... to Explorer for this user:
+  .\RadialConvert.exe --install-shell
+
+On Windows 11, use Show more options or Shift+F10 on a single supported file.
+Optional tools:
+  winget install Gyan.FFmpeg
+  winget install ImageMagick.ImageMagick
+
+Before moving or deleting the folder, unregister from that same folder:
+  .\RadialConvert.exe --uninstall-shell
