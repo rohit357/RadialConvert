@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadialConvert — Right-Click Radial File Converter for Windows Explorer</title>
+  <meta name="description" content="Fast, local radial-menu file converter for Windows Explorer. Right-click any image, audio, or video file to convert offline via FFmpeg and ImageMagick. Built in C# / .NET 8." />
+  <meta name="keywords" content="RadialConvert, Windows Explorer context menu, file converter, radial menu, FFmpeg, ImageMagick, C#, .NET 8, offline converter, open source" />
+  <link rel="canonical" href="https://rohit357.github.io/RadialConvert/" />
+
+  <!-- Paste your Google Search Console verification meta tag right below if using HTML tag verification -->
+  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_TOKEN" /> -->
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RadialConvert — Right-Click File Converter for Windows" />
+  <meta property="og:description" content="Convert images, audio, and video directly inside Windows File Explorer using a cursor-centered radial menu. 100% local via FFmpeg & ImageMagick." />
+  <meta property="og:url" content="https://rohit357.github.io/RadialConvert/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/rohit357/RadialConvert/main/assets/radialconvert-demo.gif" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/rohit357/RadialConvert/main/assets/logo.png" />
+
+  <!-- Structured Data for Google Search -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "RadialConvert",
+    "operatingSystem": "Windows 10, Windows 11 (x64)",
+    "applicationCategory": "UtilitiesApplication",
+    "license": "https://opensource.org/licenses/MIT",
+    "softwareVersion": "0.1.1",
+    "description": "Native Windows Explorer context-menu utility that spawns a radial wheel at your cursor to convert images, audio, and video locally using FFmpeg and ImageMagick.",
+    "url": "https://rohit357.github.io/RadialConvert/",
+    "downloadUrl": "https://github.com/rohit357/RadialConvert/releases",
+    "codeRepository": "https://github.com/rohit357/RadialConvert",
+    "author": {
+      "@type": "Person",
+      "name": "rohit357",
+      "url": "https://github.com/rohit357"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181c;
+      --border: #27272a;
+      --border-hover: #3f3f46;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --accent-soft: rgba(249, 115, 22, 0.12);
+      --green: #22c55e;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 50% -10%, rgba(249, 115, 22, 0.08), transparent 45%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Nav */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+
+    .badge-version {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      max-width: 780px;
+      margin: 0 auto 16px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 630px;
+      margin: 0 auto 30px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #09090b;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+
+    .meta-note {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    /* Demo Showcase */
+    .demo-frame {
+      margin-top: 38px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #27272a;
+    }
+
+    .demo-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    /* Sections */
+    section {
+      padding: 56px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+    }
+
+    .section-header h2 {
+      font-size: 1.55rem;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Engineering Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .card-kicker {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Quick Install */
+    .install-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .code-box {
+      background: #050507;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #e4e4e7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
+    }
+
+    .code-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    /* Interactive Format Matrix */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.83rem;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: rgba(249, 115, 22, 0.4);
+      color: var(--accent);
+    }
+
+    .search-input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ext-in {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .ext-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .backend-tag {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+
+    /* Limitations / Status */
+    .status-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .status-list li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .status-bullet {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-weight: 700;
+    }
+
+    code.inline {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #e4e4e7;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    footer a {
+      color: var(--text-muted);
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 44px 0 32px;
+      }
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <img src="https://raw.githubusercontent.com/rohit357/RadialConvert/main/assets/logo.png" alt="RadialConvert logo" />
+        <span>RadialConvert</span>
+        <span class="badge-version">v0.1.1 pre-release</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#architecture">How it works</a>
+        <a href="#install">Install</a>
+        <a href="#formats">Formats (17)</a>
+        <a href="#status">Known limits</a>
+        <a href="https://github.com/rohit357/RadialConvert" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="pill-tag">
+        <span class="dot"></span>
+        <span>C# / .NET 8 · Offline Windows Explorer Shell Utility</span>
+      </div>
+
+      <h1>Right-click any file in Windows Explorer. Convert it from a radial wheel.</h1>
+
+      <p class="subtitle">
+        No browser tabs, no cloud uploads, and no idle tray daemon. RadialConvert pops up a cursor-centered wheel and converts images, audio, and video locally beside the original file using FFmpeg and ImageMagick.
+      </p>
+
+      <div class="cta-group">
+        <a class="btn btn-primary" href="https://github.com/rohit357/RadialConvert/releases" target="_blank" rel="noopener">
+          Download for Windows x64
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/rohit357/RadialConvert" target="_blank" rel="noopener">
+          View Source on GitHub
+        </a>
+      </div>
+
+      <div class="meta-note">MIT Licensed · Bundled .NET 8 Desktop Runtime · Portable mode included</div>
+
+      <div class="demo-frame">
+        <div class="window-bar">
+          <div class="window-dots"><span></span><span></span><span></span></div>
+          <span>Windows File Explorer → Convert... → Radial Picker</span>
+          <span>~0.45s cold start</span>
+        </div>
+        <img
+          src="https://raw.githubusercontent.com/rohit357/RadialConvert/main/assets/radialconvert-demo.gif"
+          alt="Windows Explorer demo showing the Convert context menu, radial format picker, and progress pill"
+        />
+      </div>
+    </div>
+
+    <!-- Engineering Details -->
+    <section id="architecture">
+      <div class="section-header">
+        <h2>Built for zero background bloat</h2>
+        <p>Invoked directly by Windows File Explorer per-user registry verbs—nothing runs in memory until you right-click.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-kicker">01 · Video & Audio</div>
+          <h3>Stream copy before re-encoding</h3>
+          <p>For compatible container changes like <code class="inline">MKV → MP4</code>, RadialConvert copies streams directly without re-encoding, falling back automatically when encoding is required.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">02 · Non-blocking UX</div>
+          <h3>Draggable progress pill</h3>
+          <p>Hit <strong>Hide</strong> to collapse long jobs into a compact floating pill with duration-probed ETA (<code class="inline">ffprobe</code>). Up to two FFmpeg jobs run concurrently; double-<code class="inline">Esc</code> cancels.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">03 · Extensible</div>
+          <h3>Plain JSON conversion rules</h3>
+          <p>All 17 input/output mappings live in <code class="inline">conversions.json</code> next to the executable. Edit or add custom FFmpeg/ImageMagick arguments without recompiling.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">04 · Clean Registry</div>
+          <h3>Per-user HKCU registration</h3>
+          <p>Tracks installed Explorer verbs in <code class="inline">%LOCALAPPDATA%\RadialConvert\installed-keys.txt</code> and backs up existing verbs before modifying them.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">05 · Safe Output</div>
+          <h3>Collision & permission handling</h3>
+          <p>Saves beside the source file and auto-increments filenames if taken. If a protected directory blocks writes, click <strong>Save there</strong> to retry in <code class="inline">Documents/Converted</code>.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">06 · Portable CLI</div>
+          <h3>No-installer portable option</h3>
+          <p>Run <code class="inline">RadialConvert.exe "file.png"</code> directly from CLI or toggle Explorer integration silently with <code class="inline">--install-shell</code> and <code class="inline">--uninstall-shell</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation -->
+    <section id="install">
+      <div class="section-header">
+        <h2>Quick setup on Windows x64</h2>
+        <p>The setup executable bundles the .NET 8 desktop runtime and registers the Explorer context menu.</p>
+      </div>
+
+      <div class="install-steps">
+        <div class="card">
+          <div class="card-kicker">Step 1 · App & Shell Hook</div>
+          <h3>Run the win-x64 installer</h3>
+          <p>Download the setup executable from <a href="https://github.com/rohit357/RadialConvert/releases" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline;">GitHub Releases</a> and run it as your normal Windows user. On Windows 11, right-click a file and open <strong>Show more options</strong> (or press <code class="inline">Shift+F10</code>).</p>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">Step 2 · Local Backends</div>
+          <h3>Install FFmpeg & ImageMagick</h3>
+          <p>Greyed-out slices on the radial wheel indicate a missing backend. Install one or both via <code class="inline">winget</code>:</p>
+          <div class="code-box">
+            <div class="code-lines" id="winget-cmd">
+              <span>winget install Gyan.FFmpeg</span>
+              <span>winget install ImageMagick.ImageMagick</span>
+            </div>
+            <button class="copy-btn" onclick="copyText('winget install Gyan.FFmpeg\nwinget install ImageMagick.ImageMagick', this)">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Format Matrix -->
+    <section id="formats">
+      <div class="section-header">
+        <h2>Supported conversions (17 input formats)</h2>
+        <p>Filter by media type or search an extension to inspect available outputs and backend engines.</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="tabs" id="category-tabs">
+          <button class="tab active" data-cat="all">All (17)</button>
+          <button class="tab" data-cat="image">Images (7)</button>
+          <button class="tab" data-cat="video">Video (5)</button>
+          <button class="tab" data-cat="audio">Audio (5)</button>
+        </div>
+        <input type="text" class="search-input" id="format-search" placeholder="Filter extension (e.g. webp, mkv)..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px;">Input</th>
+              <th>Output Formats</th>
+              <th style="width:150px;">Backend</th>
+            </tr>
+          </thead>
+          <tbody id="format-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Honest Limitations -->
+    <section id="status">
+      <div class="section-header">
+        <h2>Current status & known limitations (v0.1.1)</h2>
+        <p>Transparency before you install—looking for Windows 10 testers before tagging v1.0.</p>
+      </div>
+
+      <ul class="status-list">
+        <li><span class="status-bullet">!</span><span><strong>Windows 10 untested:</strong> Verified on Windows 11; clean-machine and Windows 10 behavior (DPI scaling, classic shell verb registration) still needs community verification.</span></li>
+        <li><span class="status-bullet">!</span><span><strong>Windows 11 classic menu:</strong> Currently appears under <em>Show more options</em> (<code class="inline">Shift+F10</code>). Top-level modern context-menu integration is planned for a later phase.</span></li>
+        <li><span class="status-bullet">!</span><span><strong>Unsigned binary:</strong> The pre-release installer is not code-signed yet, so Windows SmartScreen will display a warning on first run.</span></li>
+        <li><span class="status-bullet">!</span><span><strong>Single-file selection:</strong> Works on one selected file at a time on Windows x64, with ~0.45s measured cold startup.</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>Built by <a href="https://github.com/rohit357" target="_blank" rel="noopener">rohit357</a> · Distributed under the <a href="https://github.com/rohit357/RadialConvert/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div>
+    <div>
+      <a href="https://github.com/rohit357/RadialConvert" target="_blank" rel="noopener">Repository</a> ·
+      <a href="https://github.com/rohit357/RadialConvert/releases" target="_blank" rel="noopener">Releases</a> ·
+      <a href="https://github.com/rohit357/RadialConvert/issues" target="_blank" rel="noopener">Report an Issue</a>
+    </div>
+  </footer>
+
+  <script>
+    const FORMATS = [
+      { input: "png", cat: "image", outputs: ["jpg", "webp", "bmp", "tiff", "ico"], backend: "ImageMagick" },
+      { input: "jpg", cat: "image", outputs: ["png", "webp", "bmp", "tiff", "ico"], backend: "ImageMagick" },
+      { input: "jpeg", cat: "image", outputs: ["png", "webp", "bmp", "tiff", "ico"], backend: "ImageMagick" },
+      { input: "webp", cat: "image", outputs: ["png", "jpg", "bmp", "tiff", "ico"], backend: "ImageMagick" },
+      { input: "bmp", cat: "image", outputs: ["png", "jpg", "webp", "tiff", "ico"], backend: "ImageMagick" },
+      { input: "tiff", cat: "image", outputs: ["png", "jpg", "webp", "bmp", "ico"], backend: "ImageMagick" },
+      { input: "ico", cat: "image", outputs: ["png", "jpg", "webp", "bmp", "tiff"], backend: "ImageMagick" },
+      { input: "mp4", cat: "video", outputs: ["mkv", "webm", "mov", "avi", "mp3", "wav", "gif"], backend: "FFmpeg" },
+      { input: "mkv", cat: "video", outputs: ["mp4", "webm", "mov", "avi", "mp3", "wav", "gif"], backend: "FFmpeg" },
+      { input: "webm", cat: "video", outputs: ["mp4", "mkv", "mov", "avi", "mp3", "wav", "gif"], backend: "FFmpeg" },
+      { input: "mov", cat: "video", outputs: ["mp4", "mkv", "webm", "avi", "mp3", "wav", "gif"], backend: "FFmpeg" },
+      { input: "avi", cat: "video", outputs: ["mp4", "mkv", "webm", "mov", "mp3", "wav", "gif"], backend: "FFmpeg" },
+      { input: "mp3", cat: "audio", outputs: ["wav", "flac", "ogg", "opus"], backend: "FFmpeg" },
+      { input: "wav", cat: "audio", outputs: ["mp3", "flac", "ogg", "opus"], backend: "FFmpeg" },
+      { input: "flac", cat: "audio", outputs: ["mp3", "wav", "ogg", "opus"], backend: "FFmpeg" },
+      { input: "ogg", cat: "audio", outputs: ["mp3", "wav", "flac", "opus"], backend: "FFmpeg" },
+      { input: "opus", cat: "audio", outputs: ["mp3", "wav", "flac", "ogg"], backend: "FFmpeg" }
+    ];
+
+    let activeCat = "all";
+    let searchTerm = "";
+
+    const tbody = document.getElementById("format-tbody");
+    const searchInput = document.getElementById("format-search");
+
+    function renderTable() {
+      const filtered = FORMATS.filter(item => {
+        const matchCat = activeCat === "all" || item.cat === activeCat;
+        const q = searchTerm.trim().toLowerCase().replace(/^\./, "");
+        const matchSearch = !q || item.input.includes(q) || item.outputs.some(o => o.includes(q));
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="3" style="color:var(--text-dim);text-align:center;">No matching format found. Custom rules can be added in conversions.json.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="ext-in">.${item.input}</td>
+          <td>
+            <div class="ext-chips">
+              ${item.outputs.map(out => `<span class="chip">.${out}</span>`).join("")}
+            </div>
+          </td>
+          <td class="backend-tag">${item.backend}</td>
+        </tr>
+      `).join("");
+    }
+
+    document.querySelectorAll("#category-tabs .tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#category-tabs .tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderTable();
+      });
+    });
+
+    searchInput.addEventListener("input", e => {
+      searchTerm = e.target.value;
+      renderTable();
+    });
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = prev; }, 1500);
+      });
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
