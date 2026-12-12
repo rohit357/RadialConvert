@@ -8,7 +8,7 @@ Convert images, audio, and video directly from Windows File Explorer. Right-clic
 
 ⭐ If RadialConvert saves you a few clicks, click **Star** at the top right to help others find it.
 
-![Windows Explorer demo showing the Convert context menu, the radial format picker, and conversion progress](assets/radialconvert-demo.gif)
+![RadialConvert motion demo showing the Explorer right-click workflow and WebP to JPG, WAV to MP3, and MP4 to GIF conversions](assets/radialconvert-motion.gif)
 
 ## What can I convert?
 
