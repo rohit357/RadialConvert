@@ -36,7 +36,7 @@ A grey format on the wheel means its backend is unavailable. Hover over it for i
 
 ## How to convert a file in Explorer
 
-[Watch the real Explorer walkthrough](assets/radialconvert-demo.gif).
+![Real Windows Explorer walkthrough showing the Convert context menu, the radial format picker, and conversion progress](assets/radialconvert-demo.gif)
 
 1. Right-click a single supported file. On Windows 11, choose **Show more options** or select the file and press **Shift+F10**.
 2. Select **Convert...**, then click a format. Before choosing, Esc, an outside click, or switching focus dismisses the wheel. Active conversions keep running when you work elsewhere.
