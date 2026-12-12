@@ -6,6 +6,8 @@ Convert images, audio, and video directly from Windows File Explorer. Right-clic
 
 **[Download for Windows x64](https://github.com/rohit357/RadialConvert/releases)** · [Installation](#install-on-windows) · [Supported formats](#supported-formats) · [Portable use](#portable-use)
 
+If RadialConvert saves you a few clicks, [**give it a star on GitHub**](https://github.com/rohit357/RadialConvert) to help more people find it.
+
 ![Windows Explorer demo showing the Convert context menu, the radial format picker, and conversion progress](assets/radialconvert-demo.gif)
 
 ## What can I convert?
